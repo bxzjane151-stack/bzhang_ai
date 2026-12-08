@@ -6,3 +6,5 @@ data/processed/
 kaggle.json
 __pycache__/
 tools/
+dbt/target/
+dbt/logs/
