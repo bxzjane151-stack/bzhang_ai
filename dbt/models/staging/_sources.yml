@@ -4,3 +4,11 @@ sources:
     schema: raw
     tables:
       - name: noshow_appointments
+      - name: patients
+        identifier: synthea_patients
+      - name: encounters
+        identifier: synthea_encounters
+      - name: organizations
+        identifier: synthea_organizations
+      - name: payer_transitions
+        identifier: synthea_payer_transitions
