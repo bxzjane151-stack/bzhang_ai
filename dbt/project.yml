@@ -1,0 +1,8 @@
+name: care_domain
+version: "1.0"
+profile: care_domain
+model-paths: ["models"]
+models:
+  care_domain:
+    staging:
+      +materialized: view

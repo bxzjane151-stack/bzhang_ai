@@ -1,0 +1,10 @@
+version: 2
+models:
+  - name: stg_appointments
+    columns:
+      - name: appointment_id
+        tests: [unique, not_null]
+      - name: patient_id
+        tests: [not_null]
+      - name: is_no_show
+        tests: [not_null]
