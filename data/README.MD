@@ -21,58 +21,44 @@ Software: https://github.com/synthetichealth/synthea. Download synthea-with-depe
 - Simulated data for claims, encounters, organiziations, patients, transitions, conditions, medications and payors.  
 - MCR population for value base care.  
 - Data Preview:  
+### 1. Patient count
 
-1. Patient count
-┌──────────┐
-│ patients │
-│  int64   │
-├──────────┤
-│     8064 │
-└──────────┘
+| patients |
+|---:|
+| 8,064 |
 
+### 2. Age range of living patients
 
-2. Age range of living patients
-┌─────────┬─────────┐
-│ min_age │ max_age │
-│  int64  │  int64  │
-├─────────┼─────────┤
-│      65 │      89 │
-└─────────┴─────────┘
+| min_age | max_age |
+|---:|---:|
+| 65 | 89 |
 
+### 3. Encounter types
 
-3. Encounter types
-┌────────────────┬────────┐
-│ ENCOUNTERCLASS │   n    │
-│    varchar     │ int64  │
-├────────────────┼────────┤
-│ ambulatory     │ 201269 │
-│ wellness       │  81595 │
-│ outpatient     │  35050 │
-│ urgentcare     │  28358 │
-│ emergency      │  17544 │
-│ inpatient      │  14782 │
-│ home           │   4104 │
-│ hospice        │   2957 │
-│ virtual        │   1755 │
-│ snf            │    814 │
-└────────────────┴────────┘
-  10 rows       2 columns
+| ENCOUNTERCLASS | n |
+|---|---:|
+| ambulatory | 201,269 |
+| wellness | 81,595 |
+| outpatient | 35,050 |
+| urgentcare | 28,358 |
+| emergency | 17,544 |
+| inpatient | 14,782 |
+| home | 4,104 |
+| hospice | 2,957 |
+| virtual | 1,755 |
+| snf | 814 |
 
+### 4. Payer names
 
-4. Payer names
-┌────────────────────────┐
-│          NAME          │
-│        varchar         │
-├────────────────────────┤
-│ Medicare               │
-│ Medicaid               │
-│ Dual Eligible          │
-│ Humana                 │
-│ Blue Cross Blue Shield │
-│ UnitedHealthcare       │
-│ Aetna                  │
-│ Cigna Health           │
-│ Anthem                 │
-│ NO_INSURANCE           │
-└────────────────────────┘
-         10 rows        
+| NAME |
+|---|
+| Medicare |
+| Medicaid |
+| Dual Eligible |
+| Humana |
+| Blue Cross Blue Shield |
+| UnitedHealthcare |
+| Aetna |
+| Cigna Health |
+| Anthem |
+| NO_INSURANCE |  
