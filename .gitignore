@@ -1,0 +1,7 @@
+.venv/
+data/raw/
+data/processed/
+*.duckdb
+.env
+kaggle.json
+__pycache__/
