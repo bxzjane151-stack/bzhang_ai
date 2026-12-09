@@ -15,5 +15,28 @@ Example questions the agent must answer:
 c. If the background data doesn't include the questions' answer, it should be able to decline the question.  
 
 ## Action Roadmap:
-1. Data Preparation(Python, Kaggle, Synthea)
+1. **Data Preparation (Python, Kaggle, Synthea):**  
+Pulled the open-source Medical Appointment No-show data from Kaggle and generated a synthetic 65+ population with Synthea (data/README.md and load_raw.py) to get real patient behavior and multi-table EHR data.  
+
+2. **Data Loading (Python, DuckDB):**  
+Loaded every raw CSV into a local DuckDB warehouse under the `raw` schema, with all columns as text.  
+
+3. **Data Staging (dbt):**  
+Built one clean model per raw table: renamed columns, cast types, removed impossible rows (negative ages, zero-length coverage) and dropped PII (SSN, names, race, income). Each raw table gets cleaned once, in one place, so every model downstream starts from the same trusted version.  
+
+4. **Data Profiling and Definitions (SQL, Markdown):**  
+Checked grain, keys, date ranges and coverage overlaps, then wrote down metric definitions (`docs/metric_definitions.md`).  
+
+5. **Intermediate Models (dbt):**
+Joined coverage to payers and visits to coverage using an "as of" rule (covered while start ≤ date < end), and flagged each visit as ER or primary care. The half-open date rule prevents double-counting members on days when one coverage period ends and the next begins.  
+
+6. **Marts (dbt, star schema):**
+Built final tables (fact and dimensions) that the AI agent will query from, including metrics such as 7-day/30-day ER follow-up flags and lead-time buckets (Follow-up windows that haven't closed yet are excluded, so recent weeks don't look worse than they are).  
+
+7. **Data Tests (dbt, pytest):**
+Added 50+ tests: unique and not-null keys, foreign keys between tables, accepted values, and custom tests that catch overlapping coverage.  
+Recalculated the ER follow-up metrics a second way, straight from the staging tables with different SQL, and asserted the results match the marts exactly.  
+
+8. **Semantic Layer (dbt MetricFlow):**
+
 
