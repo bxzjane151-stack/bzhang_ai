@@ -34,3 +34,8 @@
 - Rule: Medicare member on that date AND alive on that date
   (death_date is null or death_date > date)
 - Deceased patients are kept in the data: their visits before death still count toward utilization metrics
+
+## No-show rate
+- Rule: no-show appointments / all appointments, from fct_appointments
+- Domain dates: 2016 only (Kaggle data); not affected by reference_date
+- Excludes: N rows where appointment date is before booking date

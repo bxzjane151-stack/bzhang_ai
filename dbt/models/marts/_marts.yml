@@ -26,3 +26,12 @@ models:
               arguments:
                 to: ref('dim_organization')
                 field: organization_id
+  - name: fct_appointments
+    columns:
+      - name: appointment_id
+        data_tests: [unique, not_null]
+      - name: lead_time_bucket
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['0: same day', '1: 1-7 days', '2: 8-30 days', '3: 31+ days']
