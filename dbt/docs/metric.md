@@ -1,0 +1,61 @@
+# Metric Catalog
+Certified definitions. The agent may only answer using metrics in this file.
+Reference date for all "as of" logic: `reference_date` dbt var.
+
+---
+# Domain 1: Appointments
+Source: `fct_appointments` (Kaggle No-Shows, Brazil, 2016). Grain: one row per appointment.
+Allowed breakdowns: appointment_date, lead_time_bucket, age_group, gender,
+sms_received, appointment_weekday, neighbourhood, has_scholarship,
+has_hypertension, has_diabetes.
+
+## appointments
+- **Definition:** The Number of scheduled appointments.
+- **Formula:** count(appointment_id)
+
+## no_shows
+- **Definition:** Appointments where the patient did not show up.
+- **Formula:** count(appointment_id) where is_no_show = true
+
+## no_show_rate
+- **Definition:** Share of appointments that were no-shows.
+- **Formula:** no_shows / appointments
+- **Caveats:**
+  - Rises sharply with lead time (same day ≈ 4.6%, 8+ days ≈ 32%). Shows correlation, not cause.
+  - SMS looks harmful overall but helpful within each lead-time bucket
+    (Simpson's paradox). Always break SMS down by lead_time_bucket.
+
+---
+# Domain 2: Encounters
+Source: `fct_encounters` (Synthea, synthetic 65+ population). Grain: one row per encounter.
+Allowed breakdowns: encounter_date, encounter_class, organization, payer (as of visit), Medicare status (as of visit), patient_id.
+
+## encounters
+- **Definition:** The Number of encounters of any class.
+- **Formula:** count(encounter_id)
+
+## er_visits
+- **Definition:** Emergency department encounters.
+- **Formula:** count(encounter_id) where is_er_visit = true
+
+## er_followup_7d_rate
+- **Definition:** Share of ER visits followed by a primary care visit within 7 days.
+- **Formula:** ER visits with has_pc_followup_7d = true / ER visits with a complete window
+- **Rules:**
+  - Follow-up window is days 1–7 after the ER visit. Same-day visits do not count.
+  - Only ER visits whose 7-day window ends on or before the reference date are included.
+
+---
+# Domain 3: Members
+Source: `dim_patient`. Grain: one row per patient, status as of reference date.
+
+## active_medicare_members
+- **Definition:** The number of patients who are alive and enrolled in Medicare on the reference date.
+- **Formula:** count(patient_id) where is_alive_as_of_reference and is_medicare_as_of_reference
+
+---
+# Out of scope (agent must decline)
+- Combining appointments with encounters: different datasets, different patients.
+- Individual patient lookups.
+- Causal claims ("SMS causes fewer no-shows").
+- Costs, revenue, forecasts, or any metric not listed above.
