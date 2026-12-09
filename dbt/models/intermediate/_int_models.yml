@@ -6,3 +6,15 @@ models:
         tests: [not_null]
       - name: is_medicare
         tests: [not_null]
+  - name: int_encounters_enriched
+    columns:
+      - name: encounter_id
+        data_tests: [unique, not_null]
+      - name: is_er_visit
+        data_tests: [not_null]
+      - name: is_primary_care_visit
+        data_tests: [not_null]
+      - name: age_at_encounter
+        data_tests: [not_null]
+      - name: is_medicare_on_date
+        data_tests: [not_null]
