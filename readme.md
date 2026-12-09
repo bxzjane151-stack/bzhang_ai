@@ -27,13 +27,13 @@ Built one clean model per raw table: renamed columns, cast types, removed imposs
 4. **Data Profiling and Definitions (SQL, Markdown):**  
 Checked grain, keys, date ranges and coverage overlaps, then wrote down metric definitions (`docs/metric_definitions.md`).  
 
-5. **Intermediate Models (dbt):**
+5. **Intermediate Models (dbt):**  
 Joined coverage to payers and visits to coverage using an "as of" rule (covered while start ≤ date < end), and flagged each visit as ER or primary care. The half-open date rule prevents double-counting members on days when one coverage period ends and the next begins.  
 
-6. **Marts (dbt, star schema):**
+6. **Marts (dbt, star schema):**  
 Built final tables (fact and dimensions) that the AI agent will query from, including metrics such as 7-day/30-day ER follow-up flags and lead-time buckets (Follow-up windows that haven't closed yet are excluded, so recent weeks don't look worse than they are).  
 
-7. **Data Tests (dbt, pytest):**
+7. **Data Tests (dbt, pytest):**  
 Added 50+ tests: unique and not-null keys, foreign keys between tables, accepted values, and custom tests that catch overlapping coverage.  
 Recalculated the ER follow-up metrics a second way, straight from the staging tables with different SQL, and asserted the results match the marts exactly.  
 
