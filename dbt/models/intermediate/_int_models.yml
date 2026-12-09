@@ -1,0 +1,8 @@
+version: 2
+models:
+  - name: int_member_coverage
+    columns:
+      - name: payer_name
+        tests: [not_null]
+      - name: is_medicare
+        tests: [not_null]

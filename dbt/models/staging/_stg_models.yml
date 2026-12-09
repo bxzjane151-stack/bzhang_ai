@@ -40,9 +40,27 @@ models:
                        'urgentcare', 'wellness', 'home', 'hospice', 'snf', 'virtual']
 
   - name: stg_payer_transitions
+    tests:
+      - dbt_utils.expression_is_true:
+          expression: "coverage_start_date < coverage_end_date"
     columns:
       - name: patient_id
         tests:
           - relationships:
               to: ref('stg_patients')
               field: patient_id
+
+  - name: stg_payers
+    columns:
+      - name: payer_id
+        tests: [unique, not_null]
+
+  - name: stg_providers
+    columns:
+      - name: provider_id
+        tests: [unique, not_null]
+      - name: organization_id
+        tests:
+          - relationships:
+              to: ref('stg_organizations')
+              field: organization_id

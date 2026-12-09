@@ -8,3 +8,4 @@ __pycache__/
 tools/
 dbt/target/
 dbt/logs/
+dbt/dbt_packages/

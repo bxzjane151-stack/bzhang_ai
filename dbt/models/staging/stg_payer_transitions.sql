@@ -9,3 +9,4 @@ select
     cast(START_DATE as date)         as coverage_start_date,
     cast(END_DATE as date)           as coverage_end_date
 from source
+where cast(START_DATE as date) < cast(END_DATE as date)
