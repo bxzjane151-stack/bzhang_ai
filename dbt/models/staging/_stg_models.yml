@@ -8,3 +8,41 @@ models:
         tests: [not_null]
       - name: is_no_show
         tests: [not_null]
+  - name: stg_patients
+    columns:
+      - name: patient_id
+        tests: [unique, not_null]
+
+  - name: stg_organizations
+    columns:
+      - name: organization_id
+        tests: [unique, not_null]
+
+  - name: stg_encounters
+    columns:
+      - name: encounter_id
+        tests: [unique, not_null]
+      - name: patient_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_patients')
+              field: patient_id
+      - name: organization_id
+        tests:
+          - relationships:
+              to: ref('stg_organizations')
+              field: organization_id
+      - name: encounter_class
+        tests:
+          - accepted_values:
+              values: ['ambulatory', 'emergency', 'inpatient', 'outpatient',
+                       'urgentcare', 'wellness', 'home', 'hospice', 'snf', 'virtual']
+
+  - name: stg_payer_transitions
+    columns:
+      - name: patient_id
+        tests:
+          - relationships:
+              to: ref('stg_patients')
+              field: patient_id
