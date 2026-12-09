@@ -12,3 +12,7 @@ sources:
         identifier: synthea_organizations
       - name: payer_transitions
         identifier: synthea_payer_transitions
+      - name: payers
+        identifier: synthea_payers
+      - name: providers
+        identifier: synthea_providers
