@@ -10,3 +10,5 @@ dbt/target/
 dbt/logs/
 dbt/dbt_packages/
 .pytest_cache/
+requirements.txt
+requirements.text
