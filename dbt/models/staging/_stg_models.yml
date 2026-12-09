@@ -3,64 +3,71 @@ models:
   - name: stg_appointments
     columns:
       - name: appointment_id
-        tests: [unique, not_null]
+        data_tests: [unique, not_null]
       - name: patient_id
-        tests: [not_null]
+        data_tests: [not_null]
       - name: is_no_show
-        tests: [not_null]
+        data_tests: [not_null]
+
   - name: stg_patients
     columns:
       - name: patient_id
-        tests: [unique, not_null]
+        data_tests: [unique, not_null]
 
   - name: stg_organizations
     columns:
       - name: organization_id
-        tests: [unique, not_null]
+        data_tests: [unique, not_null]
 
   - name: stg_encounters
     columns:
       - name: encounter_id
-        tests: [unique, not_null]
+        data_tests: [unique, not_null]
       - name: patient_id
-        tests:
+        data_tests:
           - not_null
           - relationships:
-              to: ref('stg_patients')
-              field: patient_id
+              arguments:
+                to: ref('stg_patients')
+                field: patient_id
       - name: organization_id
-        tests:
+        data_tests:
           - relationships:
-              to: ref('stg_organizations')
-              field: organization_id
+              arguments:
+                to: ref('stg_organizations')
+                field: organization_id
       - name: encounter_class
-        tests:
+        data_tests:
           - accepted_values:
-              values: ['ambulatory', 'emergency', 'inpatient', 'outpatient',
-                       'urgentcare', 'wellness', 'home', 'hospice', 'snf', 'virtual']
+              arguments:
+                values: ['ambulatory', 'emergency', 'inpatient', 'outpatient',
+                         'urgentcare', 'wellness', 'home', 'hospice', 'snf', 'virtual']
 
   - name: stg_payer_transitions
-    tests:
+    data_tests:
       - dbt_utils.expression_is_true:
-          expression: "coverage_start_date < coverage_end_date"
+          arguments:
+            expression: "coverage_start_date < coverage_end_date"
     columns:
       - name: patient_id
-        tests:
+        data_tests:
           - relationships:
-              to: ref('stg_patients')
-              field: patient_id
+              arguments:
+                to: ref('stg_patients')
+                field: patient_id
 
   - name: stg_payers
     columns:
       - name: payer_id
-        tests: [unique, not_null]
+        data_tests: [unique, not_null]
 
   - name: stg_providers
     columns:
       - name: provider_id
-        tests: [unique, not_null]
+        data_tests: [unique, not_null]
       - name: organization_id
-        tests:
+        data_tests:
           - relationships:
-              to: ref('stg_organizations')
-              field: organization_id
+              arguments:
+                to: ref('stg_organizations')
+                field: organization_id

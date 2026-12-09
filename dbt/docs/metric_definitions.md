@@ -25,6 +25,7 @@
 ## Medicare member (as of a date)
 - Rule: patient has a coverage row where payer_name in ('Medicare', 'Dual Eligible') 
   and coverage_start_date <= date < coverage_end_date
+  Coverage rows with start date >= end date are dropped at staging, since they cover zero days under the half open rule
 - Dual Eligible = Medicare + Medicaid; included on purpose
 - Limitation: Medicare Advantage plans are not identifiable
   (private payers like Humana have no MA flag)
