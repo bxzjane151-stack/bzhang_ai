@@ -75,4 +75,16 @@ question → embed (all-MiniLM-L6-v2, local) → cosine similarity vs. catalog
 Design decisions: [ADR 0002](docs/adr/0002-retrieval-shortlists-domains.md)  
 
 10. **AI Agent (Python, LLM):**
-Agent will answer the question only through the semantic layer, and decline anything out of scope.
+Agent will answer the question only through the semantic layer, and decline anything out of scope.  
+(Start with the free Ollama model)  
+The decision step:  
+question → shortlist()  ── declined? → decline (no LLM call: fast and free)
+              ↓ candidates
+         LLM decides: {action, metric, group_by, reason}    ← constrained by a JSON schema(Listed the allowed metric names and breakdowns, so the model doesn't invent)  
+              ↓
+         code validates every choice                         ← never trust the LLM(Check the chosen breakdown is allowed for the specific metric)  
+              ↓
+         decision  
+
+
+

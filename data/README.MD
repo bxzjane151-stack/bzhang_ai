@@ -7,7 +7,7 @@ Link: https://www.kaggle.com/datasets/joniarroba/noshowappointments
 - 110,527 rows and 14 variables. Include patientid, appointmentid, gender, scheduledday, appointmentday, age neighbourhood, scholarship etc.
 - The data is good for analyzing real patient behavior and clear actions
 - Limits:
-One flat table from several medical centers in Vitoria, Brazil for 3 months. There's no encounter data.
+One flat table from several medical centers in Vitoria, Brazil for 3 months(201604-201606). There's no encounter data.
 
 
 2. Synthea (synthetic patient records)

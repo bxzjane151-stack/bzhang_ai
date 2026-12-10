@@ -96,7 +96,8 @@ def shortlist(question):
                 "score": top, "best_guess": None, "candidates": []}
 
     domains = [d for d, s in domain_scores.items() if s >= top - DOMAIN_MARGIN]
-    candidates = [{"id": c["id"], "text": c["text"]}
+    candidates = [{"id": c["id"], "domain": c["domain"], "text": c["text"],
+                   "search_text": c["search_text"]}
                   for c in chunks if c["domain"] in domains]
     return {"declined": False, "domains": domains, "domain_scores": domain_scores,
             "score": top, "best_guess": hits[0]["id"], "candidates": candidates}

@@ -11,6 +11,8 @@ Source: `fct_appointments` (Kaggle No-Shows, Brazil, 2016). Grain: one row per a
 Allowed breakdowns: appointment_date, lead_time_bucket, age_group, gender,
 sms_received, appointment_weekday, neighbourhood, has_scholarship,
 has_hypertension, has_diabetes.
+Caveat: Data covers about 6 weeks (late April to early June 2016); April and June are
+partial months. Compare monthly rates, not monthly counts. Too little history to forecast.
 
 ## appointments
 - **Definition:** Number of scheduled appointments.
@@ -25,11 +27,11 @@ has_hypertension, has_diabetes.
 ## no_show_rate
 - **Definition:** Share of appointments that were no-shows.
 - **Formula:** no_shows / appointments
+- **Also asked as:** percent of patients who miss appointments, how often patients don't show up, missed appointment rate, no-show percentage, do reminders reduce no-shows
 - **Caveats:**
   - Rises sharply with lead time (same day ≈ 4.6%, 8+ days ≈ 32%). Shows correlation, not cause.
   - SMS looks harmful overall but helpful within each lead-time bucket
     (Simpson's paradox). Always break SMS down by lead_time_bucket.
-- **Also asked as:** no-show percent, the percent of patients who miss appointments, how often patients don't show up, missed appointment rate, no-show percentage, do reminders reduce no-shows
 
 ---
 
@@ -63,10 +65,10 @@ shows ER visits). Treat organization breakdowns as illustrative only.
 ## er_followup_7d_rate
 - **Definition:** Share of ER visits followed by a primary care visit within 7 days.
 - **Formula:** er_followups_7d / er_visits_followup_eligible
+- **Also asked as:** percent of ER patients who see a doctor within a week, post-ER follow-up rate, primary care after an emergency visit, care transition after ER
 - **Rules:**
   - Follow-up window is days 1–7 after the ER visit. Same-day visits do not count.
   - Only ER visits whose 7-day window ends on or before the reference date are included.
-- **Also asked as:** percent of ER patients who see a doctor within a week, post-ER follow-up rate, primary care after an emergency visit, care transition after ER
 
 ---
 
@@ -76,7 +78,7 @@ Source: `dim_patient`. Grain: one row per patient, status as of reference date.
 ## active_medicare_members
 - **Definition:** Patients alive and enrolled in Medicare on the reference date.
 - **Formula:** count(patient_id) where is_alive_as_of_reference and is_medicare_as_of_reference
-- **Also asked as:** how many Medicare members do we have, Medicare enrollment, active Medicare members, covered population, MCR population, MCR enrollment, MCR members
+- **Also asked as:** how many Medicare members do we have, Medicare enrollment, active members, covered population
 
 ---
 

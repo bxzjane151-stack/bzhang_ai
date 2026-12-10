@@ -4,7 +4,9 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+from numpy import sort
 import pandas as pd
+from torch import sort
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -69,8 +71,9 @@ def list_metrics():
     return out
 
 
-def query_metric(metric, group_by=None, limit=None):
-    """Validate the request, run it through MetricFlow, return data + SQL."""
+def query_metric(metric, group_by=None, limit=None, sort="natural"):
+    """Validate the request, run it through MetricFlow, return data + SQL
+    sort: 'natural' (by breakdown), 'desc' / 'asc' (by metric value)"""
     group_by = group_by or []
     domain = _domain_of(metric)
     bad = [g for g in group_by if g not in DOMAINS[domain]["group_by"]]
@@ -80,7 +83,8 @@ def query_metric(metric, group_by=None, limit=None):
 
     args = ["query", "--metrics", metric]
     if group_by:
-        args += ["--group-by", ",".join(group_by), "--order", ",".join(group_by)]
+        order = {"desc": f"-{metric}", "asc": metric}.get(sort, ",".join(group_by))
+        args += ["--group-by", ",".join(group_by), "--order", order]
     if limit:
         args += ["--limit", str(limit)]
 
