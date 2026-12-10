@@ -12,6 +12,7 @@ select
     p.county,
     p.birth_date,
     p.death_date,
+    date '{{ var("reference_date") }}'  as as_of_date,
     extract(year from age(date '{{ var("reference_date") }}', p.birth_date)) as age_as_of_reference,
     p.death_date is null
         or p.death_date > date '{{ var("reference_date") }}'                   as is_alive_as_of_reference,

@@ -1,0 +1,128 @@
+semantic_models:
+
+  # ---------- Domain 1: Appointments ----------
+  - name: appointments
+    description: One row per scheduled appointment (Kaggle No-Shows).
+    model: ref('fct_appointment')
+    defaults:
+      agg_time_dimension: appointment_date
+    entities:
+      - name: appointment
+        type: primary
+        expr: appointment_id
+    dimensions:
+      - name: appointment_date
+        type: time
+        type_params:
+          time_granularity: day
+      - name: lead_time_bucket
+        type: categorical
+      - name: age_group
+        type: categorical
+      - name: gender
+        type: categorical
+      - name: sms_received
+        type: categorical
+      - name: appointment_weekday
+        type: categorical
+      - name: neighbourhood
+        type: categorical
+      - name: has_scholarship
+        type: categorical
+      - name: has_hypertension
+        type: categorical
+      - name: has_diabetes
+        type: categorical
+    measures:
+      - name: appointment_count
+        agg: count
+        expr: appointment_id
+      - name: no_show_count
+        agg: sum
+        expr: case when is_no_show then 1 else 0 end
+
+  # ---------- Domain 2: Encounters ----------
+  - name: encounters
+    description: One row per encounter (Synthea 65+ population).
+    model: ref('fct_encounters')
+    defaults:
+      agg_time_dimension: encounter_date
+    entities:
+      - name: encounter
+        type: primary
+        expr: encounter_id
+      - name: patient
+        type: foreign
+        expr: patient_id
+      - name: organization
+        type: foreign
+        expr: organization_id
+    dimensions:
+      - name: encounter_date
+        type: time
+        type_params:
+          time_granularity: day
+      - name: encounter_class
+        type: categorical
+      - name: payer_name_on_date
+        type: categorical
+      - name: is_medicare_on_date
+        type: categorical
+    measures:
+      - name: encounter_count
+        agg: count
+        expr: encounter_id
+      - name: er_visit_count
+        agg: sum
+        expr: case when is_er_visit then 1 else 0 end
+      # follow-up rules live here, so every metric that uses them gets them
+      - name: er_visits_followup_eligible
+        agg: sum
+        expr: case when is_er_visit and is_followup_window_complete then 1 else 0 end
+      - name: er_visits_with_pc_followup_7d
+        agg: sum
+        expr: case when is_er_visit and is_followup_window_complete and has_pc_followup_7d then 1 else 0 end
+
+  # ---------- Domain 3: Members ----------
+  - name: patients
+    description: One row per patient, status as of the reference date.
+    model: ref('dim_patient')
+    defaults:
+      agg_time_dimension: as_of_date
+    entities:
+      - name: patient
+        type: primary
+        expr: patient_id
+    dimensions:
+      - name: as_of_date
+        type: time
+        type_params:
+          time_granularity: day
+      - name: gender
+        type: categorical
+      - name: county
+        type: categorical
+      - name: payer_name_as_of_reference
+        type: categorical
+      - name: is_medicare_as_of_reference
+        type: categorical
+    measures:
+      - name: active_medicare_member_count
+        agg: sum
+        expr: case when is_alive_as_of_reference and is_medicare_as_of_reference then 1 else 0 end
+
+  # ---------- Lookup: Organizations ----------
+  - name: organizations
+    description: Clinics and hospitals. Dimensions only.
+    model: ref('dim_organization')
+    entities:
+      - name: organization
+        type: primary
+        expr: organization_id
+    dimensions:
+      - name: organization_name
+        type: categorical
+      - name: city
+        type: categorical
+      - name: state
+        type: categorical
