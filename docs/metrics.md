@@ -15,10 +15,12 @@ has_hypertension, has_diabetes.
 ## appointments
 - **Definition:** Number of scheduled appointments.
 - **Formula:** count(appointment_id)
+- **Also asked as:** appointment volume, how many visits were scheduled, number of bookings
 
 ## no_shows
 - **Definition:** Appointments where the patient did not show up.
 - **Formula:** count(appointment_id) where is_no_show = true
+- **Also asked as:** how many patients missed appointments, number of missed appointments, no-show count
 
 ## no_show_rate
 - **Definition:** Share of appointments that were no-shows.
@@ -27,6 +29,7 @@ has_hypertension, has_diabetes.
   - Rises sharply with lead time (same day ≈ 4.6%, 8+ days ≈ 32%). Shows correlation, not cause.
   - SMS looks harmful overall but helpful within each lead-time bucket
     (Simpson's paradox). Always break SMS down by lead_time_bucket.
+- **Also asked as:** no-show percent, the percent of patients who miss appointments, how often patients don't show up, missed appointment rate, no-show percentage, do reminders reduce no-shows
 
 ---
 
@@ -40,18 +43,22 @@ shows ER visits). Treat organization breakdowns as illustrative only.
 ## encounters
 - **Definition:** Number of encounters of any class.
 - **Formula:** count(encounter_id)
+- **Also asked as:** total visits, visit volume, number of patient visits of any type
 
 ## er_visits
 - **Definition:** Emergency department encounters.
 - **Formula:** count(encounter_id) where is_er_visit = true
+- **Also asked as:** emergency room visits, ED visits, how many people go to the ER, emergency department volume
 
 ## er_visits_followup_eligible
 - **Definition:** ER visits whose 7-day follow-up window ends on or before the reference date.
 - **Formula:** count(encounter_id) where is_er_visit and is_followup_window_complete
+- **Also asked as:** ER visits with a full 7-day window, denominator of the follow-up rate
 
 ## er_followups_7d
 - **Definition:** Eligible ER visits followed by a primary care visit 1–7 days later.
 - **Formula:** count(encounter_id) where is_er_visit and is_followup_window_complete and has_pc_followup_7d
+- **Also asked as:** how many ER patients saw primary care afterward, number of ER visits with a follow-up
 
 ## er_followup_7d_rate
 - **Definition:** Share of ER visits followed by a primary care visit within 7 days.
@@ -59,6 +66,7 @@ shows ER visits). Treat organization breakdowns as illustrative only.
 - **Rules:**
   - Follow-up window is days 1–7 after the ER visit. Same-day visits do not count.
   - Only ER visits whose 7-day window ends on or before the reference date are included.
+- **Also asked as:** percent of ER patients who see a doctor within a week, post-ER follow-up rate, primary care after an emergency visit, care transition after ER
 
 ---
 
@@ -68,6 +76,7 @@ Source: `dim_patient`. Grain: one row per patient, status as of reference date.
 ## active_medicare_members
 - **Definition:** Patients alive and enrolled in Medicare on the reference date.
 - **Formula:** count(patient_id) where is_alive_as_of_reference and is_medicare_as_of_reference
+- **Also asked as:** how many Medicare members do we have, Medicare enrollment, active Medicare members, covered population, MCR population, MCR enrollment, MCR members
 
 ---
 

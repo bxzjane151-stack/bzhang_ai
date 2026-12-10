@@ -40,7 +40,7 @@ Recalculated the ER follow-up metrics a second way, straight from the staging ta
 8. **Semantic Layer (dbt MetricFlow):**
 Define each metric in the YAML with formula, filters and allowed breakdown dimensions. The agent answers stay consistent and testable.  
 
-## Semantic layer
+### Semantic layer
 9 certified metrics across 3 domains, defined in dbt MetricFlow.
 
 | Domain | Metrics |
@@ -55,6 +55,24 @@ Define each metric in the YAML with formula, filters and allowed breakdown dimen
 
 9. **Definitions Retrieval/RAG (Python):**  
 Index the metric definitions doc so the agent can find and cite the right section. And every answer shows which definition it used, so users can check it.  
+question → embed → compare with embedded catalog sections → top match + score
+                                                             ├─ high score → use this metric, cite it
+                                                             └─ low score / out_of_scope → decline  
+
+### Definitions retrieval (RAG)
+The agent finds and cites the right metric definition before querying.
+```
+question → embed (all-MiniLM-L6-v2, local) → cosine similarity vs. catalog
+         → score < 0.35: decline
+         → else: all metrics from the closest domain(s) → LLM picks one
+```
+| Retrieval eval (32 questions) | Result |
+|---|---|
+| Correct metric in shortlist | 100% |
+| Off-topic declined | 100% |
+| Valid questions wrongly declined | 0% |
+
+Design decisions: [ADR 0002](docs/adr/0002-retrieval-shortlists-domains.md)  
 
 10. **AI Agent (Python, LLM):**
 Agent will answer the question only through the semantic layer, and decline anything out of scope.

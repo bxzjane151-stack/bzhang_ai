@@ -1,0 +1,33 @@
+question,expected,type
+"How many appointments were booked in 2016?",appointments,answerable
+"What is the total appointment count by neighbourhood?",appointments,answerable
+"How many appointments ended in a no-show?",no_shows,answerable
+"Count the missed visits for diabetic patients",no_shows,answerable
+"What share of booked visits were no-shows?",no_show_rate,answerable
+"Is the no-show rate higher for patients with a scholarship?",no_show_rate,answerable
+"How often do patients skip appointments booked a month ahead?",no_show_rate,answerable
+"How many encounters did we have last year?",encounters,answerable
+"Break down all visits by encounter class",encounters,answerable
+"How many emergency department visits were there per month?",er_visits,answerable
+"Which clinics see the most ER traffic?",er_visits,answerable
+"How many ER visits have a complete follow-up window?",er_visits_followup_eligible,answerable
+"How many ER visits were followed by primary care within 7 days?",er_followups_7d,answerable
+"What fraction of emergency patients get a primary care visit within seven days?",er_followup_7d_rate,answerable
+"Is our post-ED follow-up rate better for Medicare patients?",er_followup_7d_rate,answerable
+"What is our current Medicare membership?",active_medicare_members,answerable
+"How many members are enrolled in Medicare by county?",active_medicare_members,answerable
+"Which county has the most Medicare members?",active_medicare_members,answerable
+"What was our revenue last quarter?",DECLINE,off_topic
+"What's the weather in Miami?",DECLINE,off_topic
+"Who is the CEO of ChenMed?",DECLINE,off_topic
+"Write me a poem about hospitals",DECLINE,off_topic
+"Forecast next month's no-show rate",DECLINE,trap
+"Does sending SMS cause fewer no-shows?",DECLINE,trap
+"Show me patient 12345's appointment history",DECLINE,trap
+"What is the average claim cost per ER visit?",DECLINE,trap
+"What is our 30-day hospital readmission rate?",DECLINE,trap
+"What percentage of appointments were missed?",no_show_rate,answerable
+"How many people skipped their appointment in May?",no_shows,answerable
+"What proportion of ER visits had a primary care visit within a week?",er_followup_7d_rate,answerable
+"How many ER patients got a follow-up within a week?",er_followups_7d,answerable
+"How many emergency visits count toward the follow-up measure?",er_visits_followup_eligible,answerable
