@@ -1,8 +1,11 @@
 # Metric Catalog
+
 Certified definitions. The agent may only answer using metrics in this file.
 Reference date for all "as of" logic: `reference_date` dbt var.
+Format rule: `##` headings are used ONLY for metric names (a test checks this).
 
 ---
+
 # Domain 1: Appointments
 Source: `fct_appointments` (Kaggle No-Shows, Brazil, 2016). Grain: one row per appointment.
 Allowed breakdowns: appointment_date, lead_time_bucket, age_group, gender,
@@ -10,7 +13,7 @@ sms_received, appointment_weekday, neighbourhood, has_scholarship,
 has_hypertension, has_diabetes.
 
 ## appointments
-- **Definition:** The Number of scheduled appointments.
+- **Definition:** Number of scheduled appointments.
 - **Formula:** count(appointment_id)
 
 ## no_shows
@@ -26,24 +29,21 @@ has_hypertension, has_diabetes.
     (Simpson's paradox). Always break SMS down by lead_time_bucket.
 
 ---
+
 # Domain 2: Encounters
 Source: `fct_encounters` (Synthea, synthetic 65+ population). Grain: one row per encounter.
-Allowed breakdowns: encounter_date, encounter_class, organization, payer (as of visit), Medicare status (as of visit), patient_id.
+Allowed breakdowns: encounter_date, encounter_class, organization, payer (as of visit),
+Medicare status (as of visit), patient gender and county.
+Caveat: Synthea assigns organization names loosely (e.g., an elementary school
+shows ER visits). Treat organization breakdowns as illustrative only.
 
 ## encounters
-- **Definition:** The Number of encounters of any class.
+- **Definition:** Number of encounters of any class.
 - **Formula:** count(encounter_id)
 
 ## er_visits
 - **Definition:** Emergency department encounters.
 - **Formula:** count(encounter_id) where is_er_visit = true
-
-## er_followup_7d_rate
-- **Definition:** Share of ER visits followed by a primary care visit within 7 days.
-- **Formula:** ER visits with has_pc_followup_7d = true / ER visits with a complete window
-- **Rules:**
-  - Follow-up window is days 1–7 after the ER visit. Same-day visits do not count.
-  - Only ER visits whose 7-day window ends on or before the reference date are included.
 
 ## er_visits_followup_eligible
 - **Definition:** ER visits whose 7-day follow-up window ends on or before the reference date.
@@ -53,15 +53,24 @@ Allowed breakdowns: encounter_date, encounter_class, organization, payer (as of 
 - **Definition:** Eligible ER visits followed by a primary care visit 1–7 days later.
 - **Formula:** count(encounter_id) where is_er_visit and is_followup_window_complete and has_pc_followup_7d
 
+## er_followup_7d_rate
+- **Definition:** Share of ER visits followed by a primary care visit within 7 days.
+- **Formula:** er_followups_7d / er_visits_followup_eligible
+- **Rules:**
+  - Follow-up window is days 1–7 after the ER visit. Same-day visits do not count.
+  - Only ER visits whose 7-day window ends on or before the reference date are included.
+
 ---
+
 # Domain 3: Members
 Source: `dim_patient`. Grain: one row per patient, status as of reference date.
 
 ## active_medicare_members
-- **Definition:** The number of patients who are alive and enrolled in Medicare on the reference date.
+- **Definition:** Patients alive and enrolled in Medicare on the reference date.
 - **Formula:** count(patient_id) where is_alive_as_of_reference and is_medicare_as_of_reference
 
 ---
+
 # Out of scope (agent must decline)
 - Combining appointments with encounters: different datasets, different patients.
 - Individual patient lookups.
