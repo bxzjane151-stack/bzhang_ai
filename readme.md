@@ -38,5 +38,23 @@ Added 50+ tests: unique and not-null keys, foreign keys between tables, accepted
 Recalculated the ER follow-up metrics a second way, straight from the staging tables with different SQL, and asserted the results match the marts exactly.  
 
 8. **Semantic Layer (dbt MetricFlow):**
+Define each metric in the YAML with formula, filters and allowed breakdown dimensions. The agent answers stay consistent and testable.  
+
+## Semantic layer
+9 certified metrics across 3 domains, defined in dbt MetricFlow.
+
+| Domain | Metrics |
+|---|---|
+| Appointments | appointments, no_shows, no_show_rate |
+| Encounters | encounters, er_visits, er_visits_followup_eligible, er_followups_7d, er_followup_7d_rate |
+| Members | active_medicare_members |
+
+- Definitions: [`docs/metrics.md`](docs/metrics.md)
+- Design decision: [ADR 0001](docs/adr/0001-agent-uses-semantic-layer.md)
 
 
+9. **Definitions Retrieval/RAG (Python):**  
+Index the metric definitions doc so the agent can find and cite the right section. And every answer shows which definition it used, so users can check it.  
+
+10. **AI Agent (Python, LLM):**
+Agent will answer the question only through the semantic layer, and decline anything out of scope.
