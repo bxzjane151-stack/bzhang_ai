@@ -1,0 +1,69 @@
+metrics:
+
+  # ---------- Appointments ----------
+  - name: appointments
+    label: Appointments
+    description: Number of scheduled appointments.
+    type: simple
+    type_params:
+      measure: appointment_count
+
+  - name: no_shows
+    label: No-shows
+    description: Appointments where the patient did not show up.
+    type: simple
+    type_params:
+      measure: no_show_count
+
+  - name: no_show_rate
+    label: No-show rate
+    description: Share of appointments that were no-shows. See docs/metrics.md for caveats.
+    type: ratio
+    type_params:
+      numerator: no_shows
+      denominator: appointments
+
+  # ---------- Encounters ----------
+  - name: encounters
+    label: Encounters
+    description: Number of encounters of any class.
+    type: simple
+    type_params:
+      measure: encounter_count
+
+  - name: er_visits
+    label: ER visits
+    description: Emergency department encounters.
+    type: simple
+    type_params:
+      measure: er_visit_count
+
+  - name: er_visits_followup_eligible
+    label: ER visits with complete 7-day window
+    description: ER visits whose 7-day follow-up window ends on or before the reference date.
+    type: simple
+    type_params:
+      measure: er_visits_followup_eligible
+
+  - name: er_followups_7d
+    label: ER visits with 7-day primary care follow-up
+    description: Eligible ER visits followed by primary care 1-7 days later.
+    type: simple
+    type_params:
+      measure: er_visits_with_pc_followup_7d
+
+  - name: er_followup_7d_rate
+    label: ER 7-day follow-up rate
+    description: Share of eligible ER visits with primary care follow-up within 7 days.
+    type: ratio
+    type_params:
+      numerator: er_followups_7d
+      denominator: er_visits_followup_eligible
+
+  # ---------- Members ----------
+  - name: active_medicare_members
+    label: Active Medicare members
+    description: Patients alive and enrolled in Medicare on the reference date.
+    type: simple
+    type_params:
+      measure: active_medicare_member_count

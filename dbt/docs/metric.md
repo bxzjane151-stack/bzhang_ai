@@ -45,6 +45,14 @@ Allowed breakdowns: encounter_date, encounter_class, organization, payer (as of 
   - Follow-up window is days 1–7 after the ER visit. Same-day visits do not count.
   - Only ER visits whose 7-day window ends on or before the reference date are included.
 
+## er_visits_followup_eligible
+- **Definition:** ER visits whose 7-day follow-up window ends on or before the reference date.
+- **Formula:** count(encounter_id) where is_er_visit and is_followup_window_complete
+
+## er_followups_7d
+- **Definition:** Eligible ER visits followed by a primary care visit 1–7 days later.
+- **Formula:** count(encounter_id) where is_er_visit and is_followup_window_complete and has_pc_followup_7d
+
 ---
 # Domain 3: Members
 Source: `dim_patient`. Grain: one row per patient, status as of reference date.
