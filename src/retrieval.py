@@ -1,19 +1,28 @@
 """Retrieval over the metric catalog (docs/metrics.md)."""
-from pathlib import Path
 from functools import lru_cache
+from pathlib import Path
+
 import numpy as np
 from sentence_transformers import SentenceTransformer
 
-
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG = ROOT / "docs" / "metrics.md"
+MODEL_NAME = "all-MiniLM-L6-v2"
+
 SEARCH_FIELDS = ("## ", "- **Definition:**", "- **Also asked as:**")
-DOMAIN_MARGIN = 0.05   # placeholder: set from the eval in the next run
-DECLINE_THRESHOLD = 0.35  
+
+# Calibrated on BOTH eval sets (scripts/calibrate_threshold.py):
+# highest off-topic 0.258, lowest answerable 0.337 → midpoint ≈ 0.30.
+# Thin margin is accepted: an off-topic leak still gets declined by grounding
+# (one extra LLM call), while a wrong decline is a real user-facing failure.
+DECLINE_THRESHOLD = 0.30
+DOMAIN_MARGIN = 0.05       # 2x the largest observed domain gap (0.025)
+
 
 def chunk_catalog(path=CATALOG):
     """One chunk per metric (## heading) + one for out-of-scope rules.
-    Each metric chunk starts with its domain intro, so it carries source and caveats."""
+    'text' = full chunk with domain context (for citing);
+    'search_text' = name + definition + 'Also asked as' (for embedding)."""
     chunks, current = [], None
     domain, intro = None, []
 
@@ -51,9 +60,6 @@ def chunk_catalog(path=CATALOG):
     return chunks
 
 
-
-MODEL_NAME = "all-MiniLM-L6-v2"
-
 @lru_cache(maxsize=1)
 def _model():
     return SentenceTransformer(MODEL_NAME)
@@ -66,10 +72,6 @@ def _index():
     vectors = _model().encode([c["search_text"] for c in chunks], normalize_embeddings=True)
     return chunks, vectors
 
-def scope_rules():
-    """Out-of-scope rules: always given to the agent in full, never retrieved."""
-    return next(c["text"] for c in chunk_catalog() if c["id"] == "out_of_scope")
-
 
 def search(question, k=3):
     """Return the top-k catalog chunks for a question, best first."""
@@ -79,6 +81,12 @@ def search(question, k=3):
     top = np.argsort(scores)[::-1][:k]
     return [{"id": chunks[i]["id"], "domain": chunks[i]["domain"],
              "score": round(float(scores[i]), 3), "text": chunks[i]["text"]} for i in top]
+
+
+def scope_rules():
+    """Out-of-scope rules: always given to the agent in full, never retrieved."""
+    return next(c["text"] for c in chunk_catalog() if c["id"] == "out_of_scope")
+
 
 def shortlist(question):
     """Retrieval contract:

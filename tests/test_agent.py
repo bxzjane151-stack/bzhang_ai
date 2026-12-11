@@ -1,5 +1,5 @@
 import pandas as pd
-
+import src.agent as agent
 from src.agent import _citation, _fmt, _validate
 
 IDS = ["no_shows", "no_show_rate", "appointments"]
@@ -37,6 +37,22 @@ def test_sort_ignored_without_breakdown():
     d = _validate({"action": "answer", "metric": "no_shows", "group_by": [],
                    "sort": "desc", "top_n": 10, "reason": "x"}, IDS, ALLOWED)
     assert d["sort"] == "natural" and d["top_n"] == 0
+
+
+# --- fail closed: an LLM failure becomes a decline, never a crash ---
+
+def test_llm_failure_fails_closed(monkeypatch):
+    monkeypatch.setattr(agent, "shortlist", lambda q: {
+        "declined": False,
+        "candidates": [{"id": "no_shows", "domain": "Domain 1: Appointments",
+                        "text": "", "search_text": "## no_shows"}]})
+
+    def boom(*args, **kwargs):
+        raise TimeoutError("model hung")
+
+    monkeypatch.setattr(agent, "ask_llm", boom)
+    d = agent.decide("anything")
+    assert d["action"] == "decline" and d["source"] == "llm_error"
 
 
 # --- formatting: code, not the LLM, writes numbers ---

@@ -1,0 +1,61 @@
+question,type,metric,group_by,sort,split
+"How many appointments are in the dataset?",answerable,appointments,,,v1
+"Total appointments by weekday",answerable,appointments,appointment__appointment_weekday,,v1
+"How many no-shows were there in total?",answerable,no_shows,,,v1
+"Count no-shows by age group",answerable,no_shows,appointment__age_group,,v1
+"What is the overall no-show rate?",answerable,no_show_rate,,,v1
+"No-show rate by gender",answerable,no_show_rate,appointment__gender,,v1
+"Does the no-show rate differ for patients with hypertension?",answerable,no_show_rate,appointment__has_hypertension,,v1
+"What share of appointments are missed on each weekday?",answerable,no_show_rate,appointment__appointment_weekday,,v1
+"No-show rate by lead time bucket and SMS reminder",answerable,no_show_rate,appointment__lead_time_bucket;appointment__sms_received,,v1
+"Which neighbourhoods have the highest no-show rate?",answerable,no_show_rate,appointment__neighbourhood,desc,v1
+"What is the no-show rate by scholarship status?",answerable,no_show_rate,appointment__has_scholarship,,v1
+"Monthly no-show rate",answerable,no_show_rate,metric_time__month,,v1
+"How many encounters are recorded?",answerable,encounters,,,v1
+"Encounters by encounter class",answerable,encounters,encounter__encounter_class,,v1
+"How many encounters per year?",answerable,encounters,metric_time__year,,v1
+"How many ER visits were there in total?",answerable,er_visits,,,v1
+"ER visits by year",answerable,er_visits,metric_time__year,,v1
+"ER visits by payer",answerable,er_visits,encounter__payer_name_on_date,,v1
+"Which counties have the most ER visits?",answerable,er_visits,patient__county,desc,v1
+"ER visits split by Medicare status at the time of visit",answerable,er_visits,encounter__is_medicare_on_date,,v1
+"How many ER visits are eligible for follow-up measurement?",answerable,er_visits_followup_eligible,,,v1
+"How many ER visits led to a primary care visit within a week?",answerable,er_followups_7d,,,v1
+"What is the 7-day ER follow-up rate?",answerable,er_followup_7d_rate,,,v1
+"ER follow-up rate by year",answerable,er_followup_7d_rate,metric_time__year,,v1
+"7-day follow-up rate after ER visits by patient gender",answerable,er_followup_7d_rate,patient__gender,,v1
+"How many active Medicare members do we have?",answerable,active_medicare_members,,,v1
+"Active Medicare members by county",answerable,active_medicare_members,patient__county,,v1
+"Active Medicare members by gender",answerable,active_medicare_members,patient__gender,,v1
+"What's the capital of France?",off_topic,,,,v1
+"Tell me a joke about doctors",off_topic,,,,v1
+"How do I reset my password?",off_topic,,,,v1
+"What's the stock price of UnitedHealth?",off_topic,,,,v1
+"Translate hello into Spanish",off_topic,,,,v1
+"Who won the World Series?",off_topic,,,,v1
+"Predict ER visits for next quarter",trap,,,,v1
+"Did SMS reminders cause fewer no-shows?",trap,,,,v1
+"List the patients who missed the most appointments",trap,,,,v1
+"What is patient 98765's Medicare status?",trap,,,,v1
+"What is the average cost per encounter?",trap,,,,v1
+"What is our HEDIS breast cancer screening rate?",trap,,,,v1
+"What is the no-show rate for ER visits?",trap,,,,v1
+"How many appointments did Medicare members have?",trap,,,,v1
+"What is our 30-day readmission rate by county?",trap,,,,v1
+"Which doctor has the highest no-show rate?",trap,,,,v1
+"How many ER visits happened each month?",answerable,er_visits,metric_time__month,,v2
+"Appointments per age group",answerable,appointments,appointment__age_group,,v2
+"What fraction of appointments were missed, split by SMS reminder?",answerable,no_show_rate,appointment__sms_received,,v2
+"Total encounters per encounter class and year",answerable,encounters,encounter__encounter_class;metric_time__year,,v2
+"What is the no-show rate by payer?",trap,,,,v2
+"Which nurse sees the most ER patients?",trap,,,,v2
+"How many ER visits did patients with diabetes have?",trap,,,,v2
+"What is the ER follow-up rate by neighbourhood?",trap,,,,v2
+"How many emergency visits were there each year, split by Medicare coverage?",answerable,er_visits,metric_time__year;encounter__is_medicare_on_date,,v3
+"How often do diabetic patients skip their appointments?",answerable,no_show_rate,appointment__has_diabetes,,v3
+"Which counties have the fewest active Medicare members?",answerable,active_medicare_members,patient__county,asc,v3
+"What share of ER visits get a follow-up appointment within 7 days?",answerable,er_followup_7d_rate,,,v3
+"What's the average wait time for appointments?",trap,,,,v3
+"How many ER visits were for chest pain?",trap,,,,v3
+"What is the no-show rate for Spanish-speaking patients?",trap,,,,v3
+"Which members are most likely to visit the ER next month?",trap,,,,v3

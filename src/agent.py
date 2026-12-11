@@ -1,10 +1,12 @@
-"""Agent: retrieval → LLM decision → code validation → semantic layer → answer."""
+"""Agent: retrieval → scope guard → LLM decision → validator → grounding → semantic layer → answer."""
 import os
 import sys
 from itertools import groupby
 
+from src.grounding import ground
 from src.llm import ask_llm
 from src.retrieval import chunk_catalog, scope_rules, shortlist
+from src.scope_guard import scope_guard
 from src.semantic_layer import list_metrics, query_metric
 
 MAX_GROUP_BY = 2
@@ -15,13 +17,20 @@ SYSTEM = """You route healthcare analytics questions to certified metrics. You n
 
 Rules:
 1. Choose action "answer" only if one candidate metric answers the question as defined.
-2. Match the wording: "how many" means a count metric; "percent", "share", "rate", "how often" mean a rate metric.
-3. group_by: only from the chosen metric's allowed list. Use [] if no breakdown is asked. At most 2.
-4. Choose action "decline" (metric "none") for forecasts, causal questions, individual patients,
+2. Count vs rate: "how many", "number", "total" mean a count metric;
+   "percent", "share", "fraction", "rate", "how often" mean a rate metric.
+3. Breakdowns: "by", "per", "each", "split by", "monthly", "yearly" ask for a breakdown.
+   Pick it from the chosen metric's allowed list. Use [] only if no breakdown is asked. At most 2.
+   A filter on an allowed breakdown ("for patients with diabetes") → use that breakdown.
+4. Never substitute: if the question needs a breakdown or filter NOT in the allowed list
+   (e.g. doctor, provider, nurse, cost), decline. Never pick a different breakdown instead.
+5. Never mix datasets: appointment / no-show questions and ER / encounter / Medicare / payer
+   questions come from different datasets with different patients. If a question combines them, decline.
+6. Decline (metric "none") for forecasts, causal questions, individual patients,
    or anything in the out-of-scope rules below.
-5. reason: at most 12 words.
-6. sort/top_n: "most", "highest", "top" → sort "desc", top_n 10 unless a number is given.
-   "least", "lowest" → sort "asc", top_n 10. Otherwise sort "natural", top_n 0 (all rows).
+7. sort/top_n: "most", "highest", "top" → sort "desc", top_n 10 unless a number is given.
+   "least", "lowest", "fewest" → sort "asc", top_n 10. Otherwise sort "natural", top_n 0 (all rows).
+8. reason: at most 12 words.
 
 {rules}"""
 
@@ -32,12 +41,19 @@ def _allowed():
     return {m["name"]: m["allowed_group_by"] for m in list_metrics()}
 
 
+def _decline(source, reason):
+    return {"action": "decline", "metric": None, "group_by": [], "sort": "natural", "top_n": 0,
+            "source": source, "reason": reason}
+
+
 def decide(question):
     s = shortlist(question)
     if s["declined"]:
-        return {"action": "decline", "metric": None, "group_by": [], "sort": "natural", "top_n": 0,
-                "source": "retrieval", "reason": "No certified metric matches this question.",
-                "candidates": []}
+        return _decline("retrieval", "No certified metric matches this question.") | {"candidates": []}
+
+    guard_reason = scope_guard(question)          # never-answerable requests, before the LLM
+    if guard_reason:
+        return _decline("scope_guard", guard_reason) | {"candidates": []}
 
     allowed = _allowed()
     ids = [c["id"] for c in s["candidates"]]
@@ -49,23 +65,34 @@ def decide(question):
         "properties": {
             "action": {"type": "string", "enum": ["answer", "decline"]},
             "metric": enum_or_str(ids + ["none"]),
-            "group_by": {"type": "array", "items": enum_or_str(gb_options)},
+            "group_by": {"type": "array", "items": enum_or_str(gb_options), "maxItems": MAX_GROUP_BY},
             "sort": {"type": "string", "enum": ["natural", "desc", "asc"]},
             "top_n": {"type": "integer"},
-            "reason": {"type": "string"},
+            "reason": {"type": "string", "maxLength": 120},
         },
         "required": ["action", "metric", "group_by", "sort", "top_n", "reason"],
     }
 
-    blocks = []   # one block per domain: intro + breakdowns listed once, metrics compact
+    blocks = []   # one block per domain: breakdowns listed once, metrics compact
     for dom, group in groupby(s["candidates"], key=lambda c: c["domain"]):
         group = list(group)
         metrics = "\n".join(c["search_text"].replace("## ", "### ", 1) for c in group)
         blocks.append(f"## {dom}\nAllowed group_by: {allowed[group[0]['id']]}\n{metrics}")
     user = f"Question: {question}\n\nCandidate metrics:\n\n" + "\n\n".join(blocks)
 
-    raw = ask_llm(SYSTEM.format(rules=scope_rules()), user, schema)
-    return _validate(raw, ids, allowed) | {"candidates": ids}
+    try:
+        raw = ask_llm(SYSTEM.format(rules=scope_rules()), user, schema)
+    except Exception as ex:               # timeout, bad JSON, server down → fail closed
+        return _decline("llm_error", f"LLM failed: {type(ex).__name__}") | {"candidates": ids}
+
+    d = _validate(raw, ids, allowed)
+    if d["action"] == "answer":           # is the choice grounded in the question?
+        g = ground(question, d["metric"], d["group_by"], allowed[d["metric"]])
+        if not g["ok"]:
+            d = d | _decline("grounding", g["reason"])
+        elif g["repaired"]:
+            d = d | {"group_by": g["group_by"], "source": "llm+grounding"}
+    return d | {"candidates": ids}
 
 
 def _validate(raw, ids, allowed):
