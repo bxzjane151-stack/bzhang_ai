@@ -94,3 +94,11 @@ def test_breakdown_forecast_declined_with_clear_reason():
 def test_time_grain_is_not_a_breakdown():
     fc = detect_forecast("Forecast ER visits per month for next quarter")
     assert fc["reason"] is None and fc["horizon"] == 3
+
+
+# --- history is returned for the chart ---
+
+def test_history_returned_for_chart():
+    s = pd.Series(np.arange(36, dtype=float) + 100, index=IDX)
+    h = run_forecast(s, 3)["history"]
+    assert len(h) == 36 and h["value"].iloc[-1] == 135

@@ -2,7 +2,20 @@
 
 An AI agent that answers healthcare operations questions **only from certified metric definitions**, shows its SQL and cites its source, makes clearly labeled projections, and declines anything it can't answer reliably. Every layer is tested.
 
-**Skills shown:** dbt semantic layer (MetricFlow) · RAG · LLM agent with layered guardrails · backtested forecasting · automated evals
+**Skills shown:** dbt semantic layer (MetricFlow) · RAG · LLM agent with layered guardrails · backtested forecasting · automated evals · Streamlit
+
+## Demo
+
+![Demo](docs/images/demo.gif)
+
+*Spinner shortened in the GIF; a full answer takes about 30 s on a laptop CPU.*
+
+| Certified answer | Guardrail decline | Labeled projection |
+|---|---|---|
+| ![Answer with SQL and definition](docs/images/answer.png) | ![Decline showing which layer decided](docs/images/decline.png) | ![Forecast chart with 80% range](docs/images/forecast.png) |
+| Number + SQL + certified definition | Declined by the scope guard, with the reason | History, projection and 80% range from backtest errors |
+
+Run locally: `streamlit run app.py` (needs Ollama; see Quickstart).
 
 ## The problem
 Teams ask "What's our no-show rate?" and get different answers. This project defines each metric **once**, tests it, and makes both people and AI use that single definition.
@@ -11,10 +24,10 @@ Teams ask "What's our no-show rate?" and get different answers. This project def
 
 | Ask | Agent does |
 |---|---|
-| "What percentage of appointments were missed?" | **20.2%** + SQL + definition |
-| "Show the no-show rate by lead time and SMS" | Table + Simpson's paradox caveat |
-| "What % of ER visits had primary care follow-up within 7 days?" | **6.4%** + rules (days 1–7, complete windows only) |
-| "Forecast ER visits for the next 3 months" | **PROJECTION** + method + backtest error (8.7%) + 80% range |
+| "What is the overall no-show rate?" | **20.2%** + SQL + definition |
+| "No-show rate by lead time bucket and SMS reminder" | Table + Simpson's paradox caveat |
+| "What is the 7-day ER follow-up rate?" | **6.4%** + rules (days 1–7, complete windows only) |
+| "Forecast ER visits for the next 3 months" | **PROJECTION** + chart + method + backtest error (8.7%) + 80% range |
 | "Forecast next month's no-show rate" | Declines: only about 6 weeks of appointment history |
 | "No-show rate for Spanish-speaking patients?" | Declines: *no certified data for: spanish, speaking* |
 
@@ -61,6 +74,7 @@ Projections are **never** certified metrics. Each one shows its method, backtest
 | ER visits | daily rate × days in month | 8.7% |
 
 - **February dip = calendar, not season:** February has about 10% fewer days, so a calendar-adjusted method won.
+- **ER visits got more volatile in 2026** (143–199 per month vs. 173–192 in 2025), which is why the 80% range is wide.
 - **Eligible:** ER visits and encounters only, totals only, 1–6 months, ≥ 24 complete months of history.
 
 Try: `python -m src.forecast er_visits 3` · Why: [ADR 0005](docs/adr/0005-forecast-tool.md)
@@ -84,7 +98,7 @@ Try: `python -m src.forecast er_visits 3` · Why: [ADR 0005](docs/adr/0005-forec
 11. ✅ **Agent eval:** 70 questions, independent SQL, split by tuning round.
 12. 🔜 **CI (GitHub Actions):** run the fast tests on every push.
 13. ✅ **Forecast tool:** labeled, backtested projections for metrics with enough history.
-14. 🔜 **Demo (Streamlit):** chat app showing answer, SQL and definition.
+14. ✅ **Demo (Streamlit):** answer, SQL, definition, decision trail, forecast chart and eval scorecard.
 
 ---
 
@@ -125,3 +139,28 @@ Threshold calibrated on both eval sets: `python -m scripts.calibrate_threshold` 
 - **Runs locally and free:** about 30 s per question on a laptop (Intel i5, MX350 2 GB, 32 GB RAM).
 
 Why: [ADR 0003](docs/adr/0003-agent-design.md) · [ADR 0004](docs/adr/0004-layered-guardrails-and-eval.md)
+
+## Quickstart
+```powershell
+# 1. Python setup
+python -m venv .venv; .venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+
+# 2. Data + dbt (see data/README.md for downloads)
+python load_raw.py
+cd dbt; dbt build --profiles-dir .; cd ..
+
+# 3. Local LLM (install Ollama from ollama.com first)
+ollama pull qwen3:4b-instruct
+
+# 4. Demo app (opens http://localhost:8501)
+streamlit run app.py
+
+# 5. Or the command line
+python -m src.agent "What is the overall no-show rate?"
+python -m src.agent "Forecast ER visits for the next 3 months"
+
+# 6. Tests and the agent eval (~35 min)
+pytest -v
+python -m src.eval_agent
+```

@@ -143,8 +143,9 @@ def run_forecast(series, horizon):
     })
     table = (pd.DataFrame({"method": list(mape), "mape": list(mape.values())})
              .sort_values("mape").reset_index(drop=True))
+    history_df = pd.DataFrame({"month": series.index, "value": series.to_numpy()})
     return {"ok": True, "method": best, "rows": rows, "backtest": table,
-            "history_months": len(series),
+            "history": history_df, "history_months": len(series),
             "history_range": f"{series.index[0]:%Y-%m} to {series.index[-1]:%Y-%m}"}
 
 
