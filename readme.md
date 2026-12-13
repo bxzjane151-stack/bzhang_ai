@@ -5,14 +5,9 @@ An AI agent that answers healthcare operations questions **only from certified m
 **Skills shown:** dbt semantic layer (MetricFlow) · RAG · LLM agent with layered guardrails · backtested forecasting · automated evals · Streamlit
 
 ## Demo
-
-![Demo](docs/images/demo.gif)
-
-*Spinner shortened in the GIF; a full answer takes about 30 s on a laptop CPU.*
-
 | Certified answer | Guardrail decline | Labeled projection |
 |---|---|---|
-| ![Answer with SQL and definition](docs/images/answer.png) | ![Decline showing which layer decided](docs/images/decline.png) | ![Forecast chart with 80% range](docs/images/forecast.png) |
+| ![Answer with SQL and definition](docs/demo_images/answer.png) | ![Decline showing which layer decided](docs/demo_images/decline.png) | ![Forecast chart with 80% range](docs/demo_images/forecast.png) |
 | Number + SQL + certified definition | Declined by the scope guard, with the reason | History, projection and 80% range from backtest errors |
 
 Run locally: `streamlit run app.py` (needs Ollama; see Quickstart).
