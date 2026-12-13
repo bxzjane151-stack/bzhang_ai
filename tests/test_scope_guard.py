@@ -19,8 +19,11 @@ def test_answerable_questions_pass_the_guard(q):
     "Which doctor has the highest no-show rate?",
     "Which nurse sees the most ER patients?",
     "What is the average cost per encounter?",
-    "Predict ER visits for next quarter",
     "What is our 30-day readmission rate by county?",
 ])
 def test_never_answerable_requests_blocked(q):
     assert scope_guard(q) is not None
+
+
+def test_forecast_questions_pass_the_guard():
+    assert scope_guard("Predict ER visits for next quarter") is None

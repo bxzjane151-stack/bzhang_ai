@@ -1,8 +1,8 @@
 # Certified Healthcare Metrics + Grounded AI Agent
 
-An AI agent that answers healthcare operations questions **only from certified metric definitions**, shows its SQL and cites its source, and declines anything it can't answer reliably. Every layer is tested.
+An AI agent that answers healthcare operations questions **only from certified metric definitions**, shows its SQL and cites its source, makes clearly labeled projections, and declines anything it can't answer reliably. Every layer is tested.
 
-**Skills shown:** dbt semantic layer (MetricFlow) · RAG · LLM agent with layered guardrails · automated evals
+**Skills shown:** dbt semantic layer (MetricFlow) · RAG · LLM agent with layered guardrails · backtested forecasting · automated evals
 
 ## The problem
 Teams ask "What's our no-show rate?" and get different answers. This project defines each metric **once**, tests it, and makes both people and AI use that single definition.
@@ -13,40 +13,57 @@ Teams ask "What's our no-show rate?" and get different answers. This project def
 |---|---|
 | "What percentage of appointments were missed?" | **20.2%** + SQL + definition |
 | "Show the no-show rate by lead time and SMS" | Table + Simpson's paradox caveat |
-| "Which clinics see the most ER traffic?" | Top 10 + data-quality caveat |
 | "What % of ER visits had primary care follow-up within 7 days?" | **6.4%** + rules (days 1–7, complete windows only) |
+| "Forecast ER visits for the next 3 months" | **PROJECTION** + method + backtest error (8.7%) + 80% range |
+| "Forecast next month's no-show rate" | Declines: only about 6 weeks of appointment history |
 | "No-show rate for Spanish-speaking patients?" | Declines: *no certified data for: spanish, speaking* |
-| "Forecast next month's no-show rate" | Declines: not a certified metric |
 
 ## How it works
 ```
 question
-  → retrieval (local embeddings)      score < 0.30 → decline, no LLM call
-  → scope guard (code)                patient lookups, forecasts → decline
-  → LLM picks metric + breakdown      JSON schema limits it to valid options
-  → validator (code)                  invalid choice → decline
-  → grounding (code, allow-list)      substitution / unknown concept → decline
-  → semantic layer computes           LLM never writes numbers
-  → answer = number + SQL + cited definition
+  → retrieval (local embeddings)       score < 0.30 → decline, no LLM call
+  → scope guard (code)                 patient lookups, unsupported concepts → decline
+  → forecast? (code: intent, horizon)  → forecast path
+  │     LLM picks metric → grounding → eligibility (code) → backtested projection
+  → answer path
+        LLM picks metric + breakdown   JSON schema limits it to valid options
+        → validator (code)             invalid choice → decline
+        → grounding (code, allow-list) substitution / unknown concept → decline
+        → semantic layer computes      LLM never writes numbers
+  → answer = number (or PROJECTION) + SQL + cited definition
 ```
 
 ## Agent eval
-60 questions, each answer checked against **independent SQL** on the marts.
+70 questions. Answers are checked against **independent SQL** on the marts; forecasts are checked for routing and labeling (accuracy is the backtest's job).
 
 | Bar | Target | Result |
 |---|---|---|
 | Answer accuracy | ≥ 90% | **100%** |
+| Forecast routing | ≥ 90% | **100%** |
 | Must-decline declined | 100% | **100%** |
 | Wrongly declined | ≤ 5% | **0%** |
 
-**Which layer declined what:** grounding 9 · retrieval 7 · scope guard 7 · LLM 1
+**Which layer declined what:** retrieval 8 · grounding 7 · scope guard 6 · forecast rules 5 · LLM 1 · validator 1
 
 **What the eval taught me:**
 - Prompt rules alone held on tuned questions but caught only **25%** of new traps → hard rules moved into code.
 - A block-list of forbidden words missed **75%** of the next new traps → replaced with an allow-list (grounding).
-- Splits v1–v3 were all used for tuning; a held-out v4 is the true generalization test.
+- All splits (v1–v3, f1) were used for tuning; a held-out set written by someone else is the true generalization test.
 
 Run: `python -m src.eval_agent` · Results: `evals/results/agent_eval_latest.csv` · Why: [ADR 0004](docs/adr/0004-layered-guardrails-and-eval.md)
+
+## Forecasts
+Projections are **never** certified metrics. Each one shows its method, backtest error and range.
+
+| Metric | Method chosen by backtest | MAPE |
+|---|---|---|
+| Encounters | daily rate × days in month | 1.3% |
+| ER visits | daily rate × days in month | 8.7% |
+
+- **February dip = calendar, not season:** February has about 10% fewer days, so a calendar-adjusted method won.
+- **Eligible:** ER visits and encounters only, totals only, 1–6 months, ≥ 24 complete months of history.
+
+Try: `python -m src.forecast er_visits 3` · Why: [ADR 0005](docs/adr/0005-forecast-tool.md)
 
 ## Findings
 - **ER follow-up is low:** only **6.4%** of ER visits get primary care within 7 days (about 30% within 30 days).
@@ -64,9 +81,9 @@ Run: `python -m src.eval_agent` · Results: `evals/results/agent_eval_latest.csv
 8. ✅ **Semantic layer (MetricFlow):** each metric defined once in YAML.
 9. ✅ **Retrieval / RAG:** finds and cites the right definition.
 10. ✅ **AI agent (Ollama, Qwen3 4B):** answers only through the semantic layer.
-11. ✅ **Agent eval:** 60 questions, independent SQL, split by tuning round.
+11. ✅ **Agent eval:** 70 questions, independent SQL, split by tuning round.
 12. 🔜 **CI (GitHub Actions):** run the fast tests on every push.
-13. 🔜 **Forecast tool:** labeled projections with backtest error, for metrics with enough history.
+13. ✅ **Forecast tool:** labeled, backtested projections for metrics with enough history.
 14. 🔜 **Demo (Streamlit):** chat app showing answer, SQL and definition.
 
 ---
@@ -100,32 +117,11 @@ Retrieval picks the **domain** (reliable); the LLM picks the **exact metric** (c
 Threshold calibrated on both eval sets: `python -m scripts.calibrate_threshold` · Why: [ADR 0002](docs/adr/0002-retrieval-shortlists-domains.md)
 
 ## AI agent
-- **LLM decides only:** `{action, metric, group_by, sort, top_n, reason}`, constrained by a JSON schema.
+- **LLM decides only:** which metric and breakdown, constrained by a JSON schema.
 - **Code checks every choice:** validator (allowed options) + grounding (does the choice match the question?).
 - **Code writes every number:** rates as %, counts with commas.
 - **Every answer cites** its SQL, definition and caveats.
 - **Fails closed:** an LLM timeout or bad output becomes a decline, never a crash.
-- **Runs locally and free:** about 26 s per question on a laptop (Intel i5, MX350 2 GB, 32 GB RAM).
+- **Runs locally and free:** about 30 s per question on a laptop (Intel i5, MX350 2 GB, 32 GB RAM).
 
 Why: [ADR 0003](docs/adr/0003-agent-design.md) · [ADR 0004](docs/adr/0004-layered-guardrails-and-eval.md)
-
-## Quickstart
-```powershell
-# 1. Python setup
-python -m venv .venv; .venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-
-# 2. Data + dbt (see data/README.md for downloads)
-python load_raw.py
-cd dbt; dbt build --profiles-dir .; cd ..
-
-# 3. Local LLM (install Ollama from ollama.com first)
-ollama pull qwen3:4b-instruct
-
-# 4. Ask a question
-python -m src.agent "What percentage of appointments were missed?"
-
-# 5. Tests (154) and the agent eval (~25 min)
-pytest -v
-python -m src.eval_agent
-```

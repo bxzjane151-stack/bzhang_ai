@@ -1,11 +1,11 @@
 """Pre-LLM checks for requests that are never answerable, whatever the wording.
-Dataset mixing and substitution are handled after the LLM by src/grounding.py,
-which uses an allow-list and generalizes better than word block-lists."""
+Forecast questions route to src/forecast.py; dataset mixing and substitution are
+handled after the LLM by src/grounding.py."""
 import re
 
 # Concepts with no certified metric or breakdown.
 UNSUPPORTED = [r"\bdoctor", r"physician", r"\bprovider", r"\bnurse", r"\bcost", r"\bprice",
-               r"revenue", r"readmission", r"hedis", r"forecast", r"predict"]
+               r"revenue", r"readmission", r"hedis"]
 
 # Individual-level requests.
 PATIENT_LEVEL = [r"\blist (the |all )?patients", r"\bwhich patients\b", r"\bpatient\s*#?\d+"]

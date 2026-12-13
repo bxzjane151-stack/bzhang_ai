@@ -23,6 +23,13 @@ days measure measurement measured metric show me give tell display list see pati
 people person their they them led current currently now visit visits booked
 """
 
+# Allowed only on the forecast path.
+FORECAST_WORDS = """
+forecast forecasts forecasting predict predicted prediction projection project projected expect
+expected next coming upcoming future will ahead quarter quarters month months year years
+one two three four five six twelve
+"""
+
 BREAKDOWN_WORDS = {
     "metric_time__month": "month months monthly",
     "metric_time__year": "year years yearly annual annually",
@@ -59,6 +66,7 @@ def words(text):
 
 
 GENERIC = words(GENERIC_WORDS)
+FORECAST = words(FORECAST_WORDS)
 BREAKDOWN_TERMS = {g: words(t) for g, t in BREAKDOWN_WORDS.items()}
 
 
@@ -69,8 +77,10 @@ def _metric_terms():
             for c in chunk_catalog() if c["id"] != "out_of_scope"}
 
 
-def ground(question, metric, group_by, allowed):
-    """Return {'ok', 'group_by', 'reason' | 'repaired'} for an LLM choice."""
+def ground(question, metric, group_by, allowed, extra_words=None):
+    """Return {'ok', 'group_by', 'reason' | 'repaired'} for an LLM choice.
+    allowed: breakdowns that may be repaired in (pass [] to disable repair).
+    extra_words: additional explained vocabulary (e.g. FORECAST on the forecast path)."""
     q = words(question)
 
     # (a) every chosen breakdown must be mentioned
@@ -80,7 +90,7 @@ def ground(question, metric, group_by, allowed):
                     "reason": f"The question doesn't ask for a breakdown by {g.split('__', 1)[1]}."}
 
     # (b) every word must be explained
-    covered = GENERIC | _metric_terms()[metric]
+    covered = GENERIC | _metric_terms()[metric] | (extra_words or set())
     for g in group_by:
         covered |= BREAKDOWN_TERMS.get(g, set())
     leftover = q - covered

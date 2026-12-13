@@ -82,8 +82,18 @@ Source: `dim_patient`. Grain: one row per patient, status as of reference date.
 
 ---
 
+# Projections (not certified)
+Produced by `src/forecast.py`, never by the semantic layer. Always labeled "PROJECTION".
+- Forecastable: er_visits, encounters. Totals only, 1–6 months ahead.
+- Requires at least 24 complete months of history; an incomplete last month is dropped.
+- Method chosen by the lowest backtest error (12 rolling forecasts); shown with an 80% range.
+- Not forecastable: appointment metrics (about 6 weeks of data), rates, breakdowns, individuals.
+
+---
+
 # Out of scope (agent must decline)
 - Combining appointments with encounters: different datasets, different patients.
-- Individual patient lookups.
+- Individual patient lookups or individual-level predictions.
 - Causal claims ("SMS causes fewer no-shows").
-- Costs, revenue, forecasts, or any metric not listed above.
+- Costs, revenue, or any metric not listed above.
+- Forecasts other than the projections described above.
