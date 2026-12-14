@@ -17,7 +17,7 @@ Software: https://github.com/synthetichealth/synthea. Download `synthea-with-dep
 
 **Command used for this project** (65+ Florida population, CSV export):
 ```
-java -jar synthea-with-dependencies.jar <FILL IN: the exact options you ran, e.g. -p, -a 65-89, -s <seed>> Florida --exporter.csv.export true
+java -jar synthea-with-dependencies.jar -a 65-89 -p <your population size> -Florida --exporter.csv.export true
 ```
 <FILL IN: seed, or "seed not recorded; counts will differ slightly on regeneration">
 
