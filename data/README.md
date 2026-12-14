@@ -15,11 +15,13 @@ Link: https://www.kaggle.com/datasets/joniarroba/noshowappointments
 ## 2. Synthea (synthetic patient records)
 Software: https://github.com/synthetichealth/synthea. Download `synthea-with-dependencies.jar` from the Releases page (needs Java; see its README for the version).
 
-**Command used for this project** (65+ Florida population, CSV export):
+**Command form used for this project** (65+ Florida population, CSV export):
 ```
-java -jar synthea-with-dependencies.jar <FILL IN: the exact options you ran, e.g. -p, -a 65-89, -s <seed>> Florida --exporter.csv.export true
+java -jar synthea-with-dependencies.jar -a 65-89 -p <population> Florida --exporter.csv.export true
 ```
-<FILL IN: seed, or "seed not recorded; counts will differ slightly on regeneration">
+This run produced 8,064 patient records (see the preview below). The exact `-p` value and random seed
+were not recorded, so regenerating will give slightly different counts and metric values.
+Add `-s <seed>` to make a future run exactly reproducible.
 
 **Put the CSVs here:** `data/raw/synthea/*.csv` (patients, encounters, organizations, payers, payer_transitions, providers, …)
 
