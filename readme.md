@@ -1,24 +1,20 @@
 # Certified Healthcare Metrics + Grounded AI Agent
 
-An AI agent that answers healthcare operations questions **only from certified metric definitions**, shows its SQL and cites its source, makes clearly labeled projections, and declines anything it can't answer reliably. Every layer is tested.
+An AI agent that answers healthcare operations questions only from certified metric definitions, shows its SQL logic and cites its source, makes clearly labeled projections, and declines anything it can't answer reliably. Every layer is tested.
 
 **Skills shown:** dbt semantic layer (MetricFlow) · RAG · LLM agent with layered guardrails · backtested forecasting · automated evals · Streamlit
 
 ## Demo
 
-![Demo](docs/images/demo.gif)
+![Home screen: example questions and eval scorecard](docs/demo_images/demo_homepage.png)
 
-*Spinner shortened in the GIF; a full answer takes about 30 s on a laptop CPU.*
-
-| Certified answer | Guardrail decline | Labeled projection |
+| Certified answer | Decline before any LLM call | Labeled projection |
 |---|---|---|
-| ![Answer with SQL and definition](docs/images/answer.png) | ![Decline showing which layer decided](docs/images/decline.png) | ![Forecast chart with 80% range](docs/images/forecast.png) |
-| Number + SQL + certified definition | Declined by the scope guard, with the reason | History, projection and 80% range from backtest errors |
+| ![Top counties by ER visits](docs/demo_images/answer.png) | ![Off-topic question declined](docs/demo_images/decline.png) | ![Forecast chart with 80% range](docs/demo_images/forecast.png) |
+| Top 10 counties by ER visits from the semantic layer; SQL, definition and decision trail one click away | An off-topic question declined by retrieval, with no LLM call | History, projection and 80% range from backtest errors |
 
 Run locally: `streamlit run app.py` (needs Ollama; see Quickstart).
 
-## The problem
-Teams ask "What's our no-show rate?" and get different answers. This project defines each metric **once**, tests it, and makes both people and AI use that single definition.
 
 ## What the agent can do
 
@@ -56,8 +52,6 @@ question
 | Must-decline declined | 100% | **100%** |
 | Wrongly declined | ≤ 5% | **0%** |
 
-**Which layer declined what:** retrieval 8 · grounding 7 · scope guard 6 · forecast rules 5 · LLM 1 · validator 1
-
 **What the eval taught me:**
 - Prompt rules alone held on tuned questions but caught only **25%** of new traps → hard rules moved into code.
 - A block-list of forbidden words missed **75%** of the next new traps → replaced with an allow-list (grounding).
@@ -85,13 +79,13 @@ Try: `python -m src.forecast er_visits 3` · Why: [ADR 0005](docs/adr/0005-forec
 - **Simpson's paradox:** SMS reminders look harmful overall but help within each lead-time group, because SMS goes mostly to long-lead (high-risk) visits.
 
 ## Roadmap
-1. ✅ **Data (Kaggle, Synthea):** real no-show data + a synthetic 65+ population. See `data/README.md`.
+1. ✅ **Data (Kaggle, Synthea):** real no-show data + a synthetic 65+ population. See [`data/README.md`](data/README.md).
 2. ✅ **Load (DuckDB):** raw CSVs into a local warehouse, all columns as text.
 3. ✅ **Staging (dbt):** one clean model per raw table; types cast, bad rows removed, PII dropped.
-4. ✅ **Profiling:** grain, keys, date ranges and overlaps checked; definitions drafted.
+4. ✅ **Profiling:** grain, keys, date ranges and overlaps checked; first-draft definitions in [`dbt/docs/metric_definitions.md`](dbt/docs/metric_definitions.md) (the certified catalog is [`docs/metrics.md`](docs/metrics.md)).
 5. ✅ **Intermediate (dbt):** coverage joined "as of" each visit (start ≤ date < end), so no member is double-counted.
 6. ✅ **Marts (dbt, star schema):** fact and dimension tables with ER follow-up flags and lead-time buckets.
-7. ✅ **Data tests (dbt, pytest):** keys, relationships, accepted values, overlap checks; ER follow-up recomputed a second way and matched.
+7. ✅ **Data tests (dbt, pytest):** keys, relationships, accepted values, overlap checks; ER follow-up recomputed a second way from staging and matched (`tests/test_mart_reconciliation.py`).
 8. ✅ **Semantic layer (MetricFlow):** each metric defined once in YAML.
 9. ✅ **Retrieval / RAG:** finds and cites the right definition.
 10. ✅ **AI agent (Ollama, Qwen3 4B):** answers only through the semantic layer.
@@ -142,25 +136,30 @@ Why: [ADR 0003](docs/adr/0003-agent-design.md) · [ADR 0004](docs/adr/0004-layer
 
 ## Quickstart
 ```powershell
-# 1. Python setup
+# 1. Python setup (Python 3.10)
 python -m venv .venv; .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 
-# 2. Data + dbt (see data/README.md for downloads)
-python load_raw.py
-cd dbt; dbt build --profiles-dir .; cd ..
+# 2. Data: download and place files as described in data/README.md, then load
+python data/load_raw.py
 
-# 3. Local LLM (install Ollama from ollama.com first)
+# 3. dbt: install packages, build and test models
+cd dbt
+dbt deps --profiles-dir .
+dbt build --profiles-dir .
+cd ..
+
+# 4. Local LLM (install Ollama from ollama.com first)
 ollama pull qwen3:4b-instruct
 
-# 4. Demo app (opens http://localhost:8501)
+# 5. Demo app (opens http://localhost:8501)
 streamlit run app.py
 
-# 5. Or the command line
+# 6. Or the command line
 python -m src.agent "What is the overall no-show rate?"
 python -m src.agent "Forecast ER visits for the next 3 months"
 
-# 6. Tests and the agent eval (~35 min)
+# 7. Tests and the agent eval (~35 min)
 pytest -v
 python -m src.eval_agent
 ```
