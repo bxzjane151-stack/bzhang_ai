@@ -1,6 +1,6 @@
 # Certified Healthcare Metrics + Grounded AI Agent
 
-An AI agent that answers healthcare operations questions only from certified metric definitions, shows its SQL logic and cites its source, makes clearly labeled projections, and declines anything it can't answer reliably. Every layer is tested.
+An AI agent that answers healthcare operations questions only from certified metric definitions, shows its SQL and cites its source, makes clearly labeled projections, and declines anything it can't answer reliably. Every layer is tested.
 
 **Skills shown:** dbt semantic layer (MetricFlow) · RAG · LLM agent with layered guardrails · backtested forecasting · automated evals · Streamlit
 
@@ -15,6 +15,8 @@ An AI agent that answers healthcare operations questions only from certified met
 
 Run locally: `streamlit run app.py` (needs Ollama; see Quickstart).
 
+## The problem
+Teams ask "What's our no-show rate?" and get different answers. This project defines each metric **once**, tests it, and makes both people and AI use that single definition.
 
 ## What the agent can do
 
@@ -51,6 +53,8 @@ question
 | Forecast routing | ≥ 90% | **100%** |
 | Must-decline declined | 100% | **100%** |
 | Wrongly declined | ≤ 5% | **0%** |
+
+**Which layer declined what:** retrieval 8 · grounding 7 · scope guard 6 · forecast rules 5 · LLM 1 · validator 1
 
 **What the eval taught me:**
 - Prompt rules alone held on tuned questions but caught only **25%** of new traps → hard rules moved into code.
